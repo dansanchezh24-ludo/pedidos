@@ -173,6 +173,10 @@ var CATALOGO = [
   { id:"morron_naranja",   nombre:"Morrón naranja",                precio:80,  costo:50,  unidad:"kg", ventaMinKg:1, piezasPorKg:4, precioPieza:20, slots:0, emoji:"🫑" },
   { id:"morron_rojo",      nombre:"Morrón rojo",                   precio:80,  costo:50,  unidad:"kg", ventaMinKg:1, piezasPorKg:4, precioPieza:20, slots:0, emoji:"🫑" },
   { id:"morron_verde",     nombre:"Morrón verde",                  precio:80,  costo:50,  unidad:"kg", ventaMinKg:1, piezasPorKg:4, precioPieza:20, slots:0, emoji:"🫑" },
+  // Pan de caja INUA (masa madre) — agregado 2026-10-26, 2 versiones de pieza fija
+  // costeadas vía HIST_COSTO_PIEZA (mismo patrón que Pitahaya).
+  { id:"pan_inua_natural",  nombre:"Pan de caja INUA natural",          precio:130, costo:100, slots:0, emoji:"🍞" },
+  { id:"pan_inua_jalapeno", nombre:"Pan de caja INUA jalapeño cheddar", precio:170, costo:130, slots:0, emoji:"🍞" },
   { id:"pitahaya",         nombre:"Pitahaya",                      precio:100, costo:80,  slots:0, emoji:"🐉" },
   { id:"chile_poblano",    nombre:"Poblano",                       precio:60,  costo:40,  unidad:"kg", ventaMinKg:1, piezasPorKg:5, precioPieza:20, slots:0, emoji:"🌶️" },
   { id:"rambutan",         nombre:"Rambután",                      precio:90,  costo:50,  unidad:"kg", piezasPorKg:30, slots:0, emoji:"🔴" },
@@ -245,6 +249,8 @@ var HIST_COSTO_PROVEEDOR_KG = {
 var HIST_COSTO_PIEZA = {
   "Coco (café)": [ {desde:"2026-06-30", costo:40} ],
   "Pitahaya":    [ {desde:"2026-06-30", costo:76}, {desde:"2026-09-21", costo:80} ],
+  "Pan de caja INUA natural":          [ {desde:"2026-10-26", costo:100} ],
+  "Pan de caja INUA jalapeño cheddar": [ {desde:"2026-10-26", costo:130} ],
   // Ajo — presets no proporcionales (ver CATALOGO.ajo_pelado.presets), cada bolsa
   // se costea como pieza propia (el nombre guardado ya trae el sufijo de tamaño).
   "Bote ajo pelado (150 g)": [ {desde:"2026-08-05", costo:45} ],

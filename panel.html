@@ -221,6 +221,7 @@ var casasExpandido = {}; // { ubicacion: true|false } — ver top 5 vs. lista co
 var frutaExpandida = {}; // { fruta: true|false } — expandir/colapsar detalle de productos en "DETALLE DE VENTAS POR PRODUCTO"
 var presentacionExpandida = {}; // { "fruta||presentacionVendida": true|false } — expandir/colapsar el desglose por producto dentro de una presentación vendida (nivel 2 de "DETALLE DE VENTAS POR PRODUCTO")
 var ordenDetalle = { campo:"utilidad", dir:"desc" }; // click en un encabezado de "DETALLE DE VENTAS POR PRODUCTO" para ordenar por esa columna
+var ordenProductosVendidos = "utilidad"; // "utilidad" | "cantidad" — orden de la tarjeta PRODUCTOS VENDIDOS (mayor a menor)
 var vistaGlobal = "clientes"; // "clientes" | "familia" — filtra TODO el Tablero (todos los reportes) a ventas a precio normal o a precio familiar/costo, según la columna "Tipo" del Sheet (ver filtrarPorVistaGlobal)
 var ordenProductosActuales = { campo:null, dir:"desc" }; // click en un encabezado de "PRODUCTOS ACTUALES — COMPRA VS VENTA" para ordenar por esa columna
 var ordenClientes = { campo:"utilidad", dir:"desc" }; // click en un encabezado de "UTILIDAD Y FRECUENCIA POR CLIENTE" para ordenar por esa columna
@@ -1027,7 +1028,12 @@ function kpiMini(label, val) {
 // Tarjeta KPI que desglosa cantidad y utilidad por presentación (bote/clamshell/charola/kg/pieza)
 // en vez de sumar todo junto sin sentido (ver calcularUtilidadPorPresentacion).
 function kpiCardPresentacion(label, porPresentacion) {
-  var items = Object.keys(porPresentacion).sort(function(a,b){ return porPresentacion[b].cantidad-porPresentacion[a].cantidad; });
+  var campo = ordenProductosVendidos === "cantidad" ? "cantidad" : "utilidad";
+  var items = Object.keys(porPresentacion).sort(function(a,b){ return porPresentacion[b][campo]-porPresentacion[a][campo]; });
+  var toggle = '<div class="periodo-toggle" style="margin:4px 0 8px">'+
+    '<button class="periodo-btn orden-pv-btn'+(campo==="utilidad"?" active":"")+'" data-orden="utilidad">$ Utilidad</button>'+
+    '<button class="periodo-btn orden-pv-btn'+(campo==="cantidad"?" active":"")+'" data-orden="cantidad"># Cantidad</button>'+
+  '</div>';
   var body = items.map(function(p){
     var d = porPresentacion[p];
     var v = Math.round(d.cantidad*100)/100;
@@ -1037,7 +1043,7 @@ function kpiCardPresentacion(label, porPresentacion) {
       '<span style="font-size:12px;font-weight:bold;color:'+(esPerdida?'#ff7070':'#a8e6a3')+';white-space:nowrap">'+(d.utilidad>=0?'+':'−')+'$'+fmtMoney(Math.abs(d.utilidad))+'</span>'+
     '</div>';
   }).join("");
-  return '<div class="kpi-card"><div class="kpi-label">'+label+'</div>'+(body||'<div class="kpi-val">0</div>')+'</div>';
+  return '<div class="kpi-card"><div class="kpi-label">'+label+'</div>'+toggle+(body||'<div class="kpi-val">0</div>')+'</div>';
 }
 
 function renderTablero() {
@@ -1607,6 +1613,12 @@ function renderTablero() {
   container.querySelectorAll(".vista-global-btn").forEach(function(btn){
     btn.addEventListener("click", function(){
       vistaGlobal = this.dataset.vista;
+      renderTablero();
+    });
+  });
+  container.querySelectorAll(".orden-pv-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      ordenProductosVendidos = this.dataset.orden;
       renderTablero();
     });
   });

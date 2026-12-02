@@ -274,6 +274,7 @@ function switchTab(tab) {
 // — el pago de caja ya quedó en Proveedor en la fecha de compra original.
 // También es true cuando calcularInventario la surtió automáticamente con un
 // producto de inventario no perecedero-del-día (pulpas, Jamaica, chile seco).
+function esPackConcentrados(r) { return String(r[0] || "").indexOf("Ludo Pack Concentrados") !== -1; }
 function esDeInventario(r) { return !!r._deInventario || String(r[14] || "").trim() === "Inventario"; }
 
 function fmtFecha(f) {
@@ -420,6 +421,10 @@ function ventaCostoTableroFecha(filas, fecha) {
   var c = calcularCompraProveedor(filas.filter(function(r){ return !esEntradaInventario(r); }), fecha);
   var costoInventario = 0;
   filas.forEach(function(r){
+    // Pack de concentrados surtido en parte de inventario: costo de esos sabores.
+    if (!esDeInventario(r) && r._inventarioPulpa) {
+      Object.keys(r._inventarioPulpa).forEach(function(sn){ costoInventario += r._inventarioPulpa[sn].costo; });
+    }
     if (esEntradaInventario(r) || !esDeInventario(r)) return;
     filasVentaSinOrigen(r).forEach(function(fv){
       if (!HIST_COSTO_PROVEEDOR.hasOwnProperty(fv.fruta)) costoInventario += fv.costo || 0;
@@ -2072,7 +2077,7 @@ function claveInventario(r) {
 // Todo se descuenta del lote más viejo al más nuevo (FIFO).
 function calcularInventario(datos) {
   var hoy = new Date().toISOString().slice(0,10);
-  datos.forEach(function(r){ delete r._deInventario; });
+  datos.forEach(function(r){ delete r._deInventario; delete r._inventarioPulpa; });
   var lotes = [];
 
   // 2) Compras de inventario
@@ -2104,6 +2109,7 @@ function calcularInventario(datos) {
     // 30-ago vendidas el 5 y 19-sep).
     var marcada = String(v.r[14] || "").trim() === "Inventario";
     if (v.fecha < INICIO_DESCUENTO_AUTO && !marcada) return;
+    if (esPackConcentrados(v.r)) { surtirPackConcentrados(v, marcada); return; }
     var k = claveInventario(v.r);
     var candidatos = lotes.filter(function(l){ return l.clave === k.clave && l.fecha < v.fecha && (marcada || !l.vence || v.fecha <= l.vence); });
     var hay = candidatos.reduce(function(t,l){ return t + disponible(l); }, 0);
@@ -2115,6 +2121,33 @@ function calcularInventario(datos) {
     });
     v.r._deInventario = true;
   });
+
+  // Ludo Pack Concentrados: cada sabor del pack se surte por separado de los
+  // lotes de "Concentrado de Pulpas · <sabor>" (puede ser parcial: lo que no
+  // haya en inventario se pide al proveedor). Deja en r._inventarioPulpa
+  // {sabor: {unidades, costo}} lo que salió de inventario.
+  function surtirPackConcentrados(v, marcada) {
+    var qty = parseFloat(v.r[1]) || 1;
+    var necesita = {};
+    parsearProducto(v.r[0], qty).frutas.forEach(function(sn){ necesita[sn] = (necesita[sn] || 0) + qty; });
+    var surtido = {}, hubo = false;
+    Object.keys(necesita).forEach(function(sn){
+      var clave = "Concentrado de Pulpas · " + sn;
+      var faltan = necesita[sn], costo = 0;
+      lotes.forEach(function(l){
+        if (faltan <= 0 || l.clave !== clave || !(l.fecha < v.fecha) || !(marcada || !l.vence || v.fecha <= l.vence)) return;
+        var toma = Math.min(disponible(l), faltan);
+        if (toma > 0) { l.vendidos.push({ fecha:v.fecha, cliente:v.r[2]||"?", unidades:toma }); faltan -= toma; costo += toma * l.costoUnidad; }
+      });
+      var tomadas = necesita[sn] - faltan;
+      if (tomadas > 0) { surtido[sn] = { unidades:tomadas, costo:costo }; hubo = true; }
+      if (marcada && faltan > 0) sinLote.push({ fecha:v.fecha, nombre:clave, cliente:v.r[2]||"?", unidades:faltan });
+    });
+    if (hubo) v.r._inventarioPulpa = surtido;
+    // Marcada a mano "Inventario": el usuario dice que todo el pack salió del
+    // inventario — no se pide nada al proveedor (lo que faltó va a sinLote).
+    if (marcada) v.r._deInventario = true;
+  }
 
   // 1) Berries: sobrante del redondeo a bote de cada fecha
   var porFecha = {};
@@ -2469,10 +2502,19 @@ function calcularCompraProveedor(datos, fecha) {
       huevos[hn].clientes.push({ nombre: cliente, unidades: qty });
 
     } else if (p.tipo === "pulpa") {
+      // Pack con sabores surtidos de inventario: solo se pide lo que falta.
+      var yaInv = {};
+      Object.keys(r._inventarioPulpa || {}).forEach(function(sn){
+        yaInv[sn] = r._inventarioPulpa[sn].unidades;
+        deInventario.push({ producto: "Concentrado de Pulpas · " + sn + " (de " + nombreRaw.split("·")[0].trim() + ")", cantidad: yaInv[sn], cliente: cliente });
+      });
       p.frutas.forEach(function(sn) {
+        var u = qty;
+        if (yaInv[sn]) { var t = Math.min(yaInv[sn], u); yaInv[sn] -= t; u -= t; }
+        if (u <= 0) return;
         if (!pulpas[sn]) pulpas[sn] = { unidades:0, clientes:[] };
-        pulpas[sn].unidades += qty;
-        pulpas[sn].clientes.push({ nombre: cliente, unidades: qty });
+        pulpas[sn].unidades += u;
+        pulpas[sn].clientes.push({ nombre: cliente, unidades: u });
       });
     }
   });

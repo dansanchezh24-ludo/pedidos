@@ -522,10 +522,13 @@ function calcularUtilidadPorPresentacion(datos) {
   var tabla = calcularTablaVentas(datos);
   var porPresentacion = {};
   tabla.forEach(function(f){
-    if (!porPresentacion[f.presentacion]) porPresentacion[f.presentacion] = { cantidad:0, venta:0, costo:0 };
-    porPresentacion[f.presentacion].cantidad += f.cantidad;
-    porPresentacion[f.presentacion].venta += f.importe;
-    porPresentacion[f.presentacion].costo += f.costo;
+    // Gramos y kg son la misma unidad: se suman juntos en kg.
+    var pres = f.presentacion === "gramos" ? "kg" : f.presentacion;
+    var cant = f.presentacion === "gramos" ? f.cantidad / 1000 : f.cantidad;
+    if (!porPresentacion[pres]) porPresentacion[pres] = { cantidad:0, venta:0, costo:0 };
+    porPresentacion[pres].cantidad += cant;
+    porPresentacion[pres].venta += f.importe;
+    porPresentacion[pres].costo += f.costo;
   });
   Object.keys(porPresentacion).forEach(function(p){
     porPresentacion[p].utilidad = porPresentacion[p].venta - porPresentacion[p].costo;

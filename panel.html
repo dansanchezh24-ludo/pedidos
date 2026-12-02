@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Panel 🫐</title>
-<script src="config.js?v=20261026"></script>
+<script src="config.js?v=20261202"></script>
 <style>
 * { box-sizing:border-box; margin:0; padding:0; }
 body { min-height:100vh; background:linear-gradient(160deg,#0b1a0b 0%,#132613 60%,#0b1a0b 100%); font-family:Georgia,serif; color:#e8f5e8; display:flex; flex-direction:column; align-items:center; padding:24px 16px 40px; }
@@ -694,10 +694,13 @@ function filasVentaSinOrigen(r) {
     return [{ fruta:"Huevo", nombreComercial:hn2, presentacion:"caja", presentacionComprada:"caja", cantidad:qty, importe:importeTotal, mes:mes, fecha:fecha, costo: costoHuevo, costoVigenteDesde: vigHuevo.desde, costoVigenteHasta: vigHuevo.hasta, costoUnitarioNominal: vigHuevo.costo }];
   }
   if (p.tipo === "pulpa") {
-    var sn2 = p.frutas[0];
+    // Concentrado suelto = 1 sabor; Ludo Pack Concentrados = N sabores (1
+    // concentrado c/u, el precio del pack se reparte parejo entre ellos).
     var vigPulpaFila = costoVigente(HIST_COSTO_PULPA["Concentrado de Pulpas"], fecha);
-    var costoPulpa = qty * vigPulpaFila.costo;
-    return [{ fruta:"Pulpas", nombreComercial:sn2, presentacion:"concentrado", presentacionComprada:"concentrado", cantidad:qty, importe:importeTotal, mes:mes, fecha:fecha, costo: costoPulpa, costoVigenteDesde: vigPulpaFila.desde, costoVigenteHasta: vigPulpaFila.hasta, costoUnitarioNominal: vigPulpaFila.costo }];
+    var importePulpa = importeTotal / p.frutas.length;
+    return p.frutas.map(function(sn2){
+      return { fruta:"Pulpas", nombreComercial:sn2, presentacion:"concentrado", presentacionComprada:"concentrado", cantidad:qty, importe:importePulpa, mes:mes, fecha:fecha, costo: qty * vigPulpaFila.costo, costoVigenteDesde: vigPulpaFila.desde, costoVigenteHasta: vigPulpaFila.hasta, costoUnitarioNominal: vigPulpaFila.costo };
+    });
   }
   var costoSinCat = parseFloat(r[7])||0;
   return [{ fruta:"(sin categoría)", nombreComercial:nombreRaw, presentacion:"—", presentacionComprada:"—", cantidad:qty, importe:importeTotal, mes:mes, fecha:fecha, costo: costoSinCat, costoVigenteDesde:null, costoVigenteHasta:null, costoUnitarioNominal: qty>0 ? costoSinCat/qty : 0 }];
@@ -1747,7 +1750,7 @@ var PEDIBLES_IDS = [
   "ludo_select","ludo_pack","ludo_mix","ludo_berry_max","fresa","cherry_rojo","cherry_amarillo",
   "tomate_kumato","ludo_tomatizado","ludo_fresh","elote_antojo","zarzamora","frambuesa","blueberry",
   "limon_persa","tuna","maracuya","rambutan","ciruela_roja","jamaica","coco_cafe","pan_inua_natural","pan_inua_jalapeno","pitahaya","cereza",
-  "higo","elote_blanco","huevo_12","huevo_18","chile_arbol_250","ajo_pelado","concentrado_pulpas",
+  "higo","elote_blanco","huevo_12","huevo_18","chile_arbol_250","ajo_pelado","concentrado_pulpas","pulpa_pack_3","pulpa_pack_5","pulpa_pack_10",
   "chile_serrano","chile_jalapeno","chile_hungaro","chile_caloro","chile_poblano",
   "morron_verde","morron_rojo","morron_naranja","morron_amarillo",
   "chile_habanero","chile_arbol_verde","chile_manzano"
@@ -2261,7 +2264,14 @@ function parsearProducto(nombreRaw, cantidad) {
   var bolsaLabel = null; // "250 g"/"500 g"/"1 kg" si el producto usa presets de bolsa fija (ej. Jamaica)
   var costoBolsaFija = null; // costo REAL fijo de esa bolsa (preset.costo) — no proporcional al kg
 
-  if (nombreRaw.indexOf("Ludo Berry Max") !== -1) {
+  if (nombreRaw.indexOf("Ludo Pack Concentrados") !== -1) {
+    // Pack de N concentrados: 1 por sabor elegido (pueden repetirse), cada
+    // uno cuenta como 1 Concentrado de Pulpas al proveedor. Va primero porque
+    // "Ludo Pack" (nombre viejo de Ludo Berry 3-Pack) también lo matchearía.
+    tipo = "pulpa";
+    var partesPack = nombreRaw.split("·");
+    frutas = partesPack.length > 1 ? partesPack[1].split("+").map(function(s){ return s.trim(); }).filter(Boolean) : ["(sin sabor)"];
+  } else if (nombreRaw.indexOf("Ludo Berry Max") !== -1) {
     // Ludo Berry Max = Fresa + Ludo Berry Mix: 1 clamshell de Fresa (implícito, no es slot)
     // + 1 clamshell de cada una de las 3 frutas elegidas.
     tipo = "clamshell";
@@ -2459,10 +2469,11 @@ function calcularCompraProveedor(datos, fecha) {
       huevos[hn].clientes.push({ nombre: cliente, unidades: qty });
 
     } else if (p.tipo === "pulpa") {
-      var sn = p.frutas[0];
-      if (!pulpas[sn]) pulpas[sn] = { unidades:0, clientes:[] };
-      pulpas[sn].unidades += qty;
-      pulpas[sn].clientes.push({ nombre: cliente, unidades: qty });
+      p.frutas.forEach(function(sn) {
+        if (!pulpas[sn]) pulpas[sn] = { unidades:0, clientes:[] };
+        pulpas[sn].unidades += qty;
+        pulpas[sn].clientes.push({ nombre: cliente, unidades: qty });
+      });
     }
   });
 

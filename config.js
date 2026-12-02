@@ -92,12 +92,13 @@ var CATALOGO = [
   { id:"chile_arbol_250",  nombre:"Chile de árbol seco (rojo) 250 gr", precio:70, costo:45, slots:0, emoji:"🌶️" },
   { id:"ciruela_roja",   nombre:"Ciruela roja",                  precio:70,  costo:31,  unidad:"kg", piezasPorKg:10, slots:0, emoji:"🟣" },
   { id:"coco_cafe",        nombre:"Coco (café)",                   precio:60,  costo:40,  slots:0, emoji:"🥥" },
-  { id:"concentrado_pulpas", nombre:"Concentrado de Pulpas",       precio:200, costo:120, slots:1, emoji:"🧃", frutasPermitidas: SABORES_PULPA },
+  { id:"concentrado_pulpas", nombre:"Concentrado de Pulpas",       precio:200, costo:100, slots:1, emoji:"🧃", frutasPermitidas: SABORES_PULPA },
   // Ludo Pack Concentrados: N concentrados, 1 sabor elegido por slot (pueden repetirse).
-  // Costo = N × costo de Concentrado de Pulpas. panel.html los explota en 1 concentrado por sabor.
-  { id:"pulpa_pack_3",  nombre:"Ludo Pack Concentrados 3x",  precio:540,  costo:360,  slots:3,  emoji:"🧃", frutasPermitidas: SABORES_PULPA, etiquetaSlot:"Sabor" },
-  { id:"pulpa_pack_5",  nombre:"Ludo Pack Concentrados 5x",  precio:850,  costo:600,  slots:5,  emoji:"🧃", frutasPermitidas: SABORES_PULPA, etiquetaSlot:"Sabor" },
-  { id:"pulpa_pack_10", nombre:"Ludo Pack Concentrados 10x", precio:1600, costo:1200, slots:10, emoji:"🧃", frutasPermitidas: SABORES_PULPA, etiquetaSlot:"Sabor" },
+  // costo = N × $100 (precio familiar = costo real de proveedor). El costeo de reportes sale de
+  // HIST_COSTO_PULPA (por concentrado). panel.html los explota en 1 concentrado por sabor.
+  { id:"pulpa_pack_3",  nombre:"Ludo Pack Concentrados 3x",  precio:540,  costo:300,  slots:3,  emoji:"🧃", frutasPermitidas: SABORES_PULPA, etiquetaSlot:"Sabor" },
+  { id:"pulpa_pack_5",  nombre:"Ludo Pack Concentrados 5x",  precio:850,  costo:500,  slots:5,  emoji:"🧃", frutasPermitidas: SABORES_PULPA, etiquetaSlot:"Sabor" },
+  { id:"pulpa_pack_10", nombre:"Ludo Pack Concentrados 10x", precio:1600, costo:1000, slots:10, emoji:"🧃", frutasPermitidas: SABORES_PULPA, etiquetaSlot:"Sabor" },
   { id:"elote_blanco",     nombre:"Elote Blanco",                  precio:60,  costo:40,  slots:0, emoji:"🌽", elotes:1 },
   { id:"elote_blanco_3",   nombre:"Elote Blanco 3-Pack",           precio:165, costo:100, slots:0, emoji:"🌽", elotes:3 },
   { id:"elote_blanco_4",   nombre:"Elote Blanco 4-Pack",           precio:215, costo:130, slots:0, emoji:"🌽", elotes:4 },
@@ -279,7 +280,9 @@ var HIST_COSTO_HUEVO = {
 };
 // Concentrado de Pulpas — costo fijo por unidad, igual sin importar el sabor elegido.
 var HIST_COSTO_PULPA = {
-  "Concentrado de Pulpas": [ {desde:"2026-08-05", costo:120} ],
+  // Costo real de proveedor = $100 por concentrado, aplicado a TODO el historial
+  // (corregido 2026-12-02, antes estaba en $120 por error).
+  "Concentrado de Pulpas": [ {desde:"2026-08-05", costo:100} ],
 };
 // Elotes — costo por unidad pedida.
 // Elote amarillo/blanco (nombres viejos, ya no orderables): por pieza individual, congelados.

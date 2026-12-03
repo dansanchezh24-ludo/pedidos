@@ -185,6 +185,7 @@ var CATALOGO = [
   { id:"pan_inua_jalapeno", nombre:"Pan de caja INUA jalapeño cheddar", precio:170, costo:130, slots:0, emoji:"🍞" },
   { id:"pitahaya",         nombre:"Pitahaya",                      precio:100, costo:80,  slots:0, emoji:"🐉" },
   { id:"chile_poblano",    nombre:"Poblano",                       precio:60,  costo:40,  unidad:"kg", ventaMinKg:1, piezasPorKg:5, precioPieza:20, slots:0, emoji:"🌶️" },
+  { id:"ponche_navideno",  nombre:"Ponche navideño 260 gr",        precio:150, costo:90,  slots:0, emoji:"🎄" },
   { id:"rambutan",         nombre:"Rambután",                      precio:90,  costo:50,  unidad:"kg", piezasPorKg:30, slots:0, emoji:"🔴" },
   { id:"chile_serrano",    nombre:"Serrano",                       precio:60,  costo:40,  unidad:"kg", slots:0, emoji:"🌶️",
     presets:[
@@ -257,6 +258,7 @@ var HIST_COSTO_PIEZA = {
   "Pitahaya":    [ {desde:"2026-06-30", costo:76}, {desde:"2026-09-21", costo:80} ],
   "Pan de caja INUA natural":          [ {desde:"2026-10-26", costo:100} ],
   "Pan de caja INUA jalapeño cheddar": [ {desde:"2026-10-26", costo:130} ],
+  "Ponche navideño 260 gr":            [ {desde:"2026-12-03", costo:90} ],
   // Ajo — presets no proporcionales (ver CATALOGO.ajo_pelado.presets), cada bolsa
   // se costea como pieza propia (el nombre guardado ya trae el sufijo de tamaño).
   "Bote ajo pelado (150 g)": [ {desde:"2026-08-05", costo:45} ],
